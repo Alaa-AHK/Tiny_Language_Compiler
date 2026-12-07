@@ -60,12 +60,14 @@ class TokenType(Enum):
     # Control / Error Tokens
     ENDFILE = auto()
     ERROR = auto()
+    ELSE = auto()
 
 
 # Mapping of reserved keywords (lowercase) to their TokenType
 KEYWORDS: Dict[str, TokenType] = {
     "if": TokenType.IF,
     "then": TokenType.THEN,
+    "else": TokenType.ELSE,
     "end": TokenType.END,
     "repeat": TokenType.REPEAT,
     "until": TokenType.UNTIL,
@@ -90,12 +92,13 @@ SINGLE_CHAR_SYMBOLS: Dict[str, TokenType] = {
 SPEC_DISPLAY_NAMES: Dict[TokenType, str] = {
     TokenType.SEMICOLON: "SEMICOLON",
     TokenType.IF: "IF",
+    TokenType.ELSE: "ELSE",
     TokenType.THEN: "THEN",
     TokenType.END: "END",
     TokenType.REPEAT: "REPEAT",
     TokenType.UNTIL: "UNTIL",
     TokenType.IDENTIFIER: "Identifier",  # Matches spec example: "x , Identifier"
-    TokenType.ASSIGN: "assign",          # Matches spec example: ":=, assign"
+    TokenType.ASSIGN: "assign",  # Matches spec example: ":=, assign"
     TokenType.READ: "READ",
     TokenType.WRITE: "WRITE",
     TokenType.LESSTHAN: "LESSTHAN",
@@ -106,7 +109,7 @@ SPEC_DISPLAY_NAMES: Dict[TokenType, str] = {
     TokenType.DIV: "DIV",
     TokenType.OPENBRACKET: "OPENBRACKET",
     TokenType.CLOSEDBRACKET: "CLOSEDBRACKET",
-    TokenType.NUMBER: "number",          # Matches spec example: "4, number"
+    TokenType.NUMBER: "number",  # Matches spec example: "4, number"
     TokenType.ERROR: "ERROR",
     TokenType.ENDFILE: "ENDFILE",
 }
@@ -161,8 +164,8 @@ class Token:
         if not isinstance(other, Token):
             return False
         return (
-            self.type == other.type
-            and self.value == other.value
-            and self.line == other.line
-            and self.column == other.column
+                self.type == other.type
+                and self.value == other.value
+                and self.line == other.line
+                and self.column == other.column
         )
