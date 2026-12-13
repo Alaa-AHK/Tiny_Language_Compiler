@@ -30,6 +30,49 @@ from src.io.file_handler import process_file
 from src.scanner.tokens import TokenType
 
 
+
+from src.io.token_loader import load_tokens_from_text, scan_tiny_source
+from src.parser.ast_nodes import ParserError
+from src.parser.expressions import format_tree_text
+from src.parser.parser import Parser
+
+SAMPLES = {
+    "Factorial (Figure 3.9) - should be ACCEPTED": """
+{ Sample program in TINY language - computes factorial }
+read x;
+if 0 < x then
+  fact := 1;
+  repeat
+    fact := fact * x;
+    x := x - 1
+  until x = 0;
+  write fact
+end
+""",
+    "Precedence 1 + 2 * 3 - should be ACCEPTED": "write 1 + 2 * 3",
+    "Left-assoc 10 - 3 - 2 - should be ACCEPTED": "write 10 - 3 - 2",
+    "Parentheses (1 + 2) * 3 - should be ACCEPTED": "write (1 + 2) * 3",
+    "Missing 'end' - should be REJECTED": "if x then write x",
+    "Missing ';' - should be REJECTED": "read x write x",
+    "Unmatched '(' - should be REJECTED": "write (1 + 2",
+}
+
+
+def run(title: str, tokens) -> None:
+    print("=" * 60)
+    print(title)
+    print("-" * 60)
+    try:
+        tree = Parser(tokens).parse()
+    except ParserError as error:
+        print("REJECTED:", error)
+    else:
+        print("ACCEPTED")
+        print(format_tree_text(tree))
+    print()
+
+
+
 def run_tests() -> int:
     """Executes the automated test suite."""
     print_banner(mode="TEST SUITE")
@@ -81,8 +124,9 @@ def interactive_menu(parser) -> int:
     while True:
         print("\n1) Scan the sample files already present")
         print("2) Scan another file (you type the names)")
-        print("3) Show help")
-        print("4) Exit")
+        print("3) Parse the built-in samples (syntax trees)")
+        print("4) Show help")
+        print("5) Exit")
         try:
             choice = input("Choose 1-4: ").strip()
         except EOFError:
@@ -99,11 +143,14 @@ def interactive_menu(parser) -> int:
             else:
                 print("Input sample required.")
         elif choice == "3":
-            parser.print_help()
+            for title, source in SAMPLES.items():
+                run(title, scan_tiny_source(source))        
         elif choice == "4":
+            parser.print_help()
+        elif choice == "5":
             return 0
         else:
-            print("Please enter 1, 2, 3 or 4.")
+            print("Please enter 1, 2, 3, 4 or 5.")
 
 def main() -> int:
     parser = argparse.ArgumentParser(
@@ -122,9 +169,17 @@ def main() -> int:
     #     action="store_true",
     #     help="Run automated test suite"
     # )
+    parser.add_argument("--demo", action="store_true",
+                        help="Parse the built-in samples and print their syntax trees")
 
-    args = parser.parse_args()
+    args = parser.parse_args()          # must come first
 
+    if args.demo:
+        for title, source in SAMPLES.items():
+            run(title, scan_tiny_source(source))
+        return 0
+
+    
     # if args.test:
     #     return run_tests()
 
@@ -138,3 +193,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
