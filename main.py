@@ -171,6 +171,10 @@ def main() -> int:
     # )
     parser.add_argument("--demo", action="store_true",
                         help="Parse the built-in samples and print their syntax trees")
+    parser.add_argument("--gui", action="store_true",
+                        help="Launch the Desktop GUI (default when no arguments are passed)")
+    parser.add_argument("--cli", action="store_true",
+                        help="Launch the interactive terminal menu")
 
     args = parser.parse_args()          # must come first
 
@@ -179,15 +183,19 @@ def main() -> int:
             run(title, scan_tiny_source(source))
         return 0
 
-    
+    if args.cli:
+        return interactive_menu(parser)
+
     # if args.test:
     #     return run_tests()
 
     if args.input and args.output:
         return run_cli(args.input, args.output)
 
-    # Default mode: no action specified, show usage help
-    return interactive_menu(parser)
+    # Default mode (no arguments or --gui): launch the Desktop GUI
+    from src.gui.app import launch_gui
+    launch_gui()
+    return 0
 
 
 
